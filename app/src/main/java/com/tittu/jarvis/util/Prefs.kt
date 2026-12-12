@@ -67,49 +67,55 @@ object Prefs {
     fun configuredProviders(ctx: Context?): List<String> =
         listOf("groq", "gemini", "openrouter").filter { hasKey(ctx, it) }
 
-    private fun getOrCreateSecretKey(): SecretKey? = try {
-        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        val existing = ks.getKey(KEY_ALIAS, null) as? SecretKey
-        if (existing != null) existing
-        else {
-            val kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
-            val spec = KeyGenParameterSpec.Builder(
-                KEY_ALIAS,
-                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-            )
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
-                .build()
-            kg.init(spec)
-            kg.generateKey()
+    private fun getOrCreateSecretKey(): SecretKey? {
+        return try {
+            val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+            val existing = ks.getKey(KEY_ALIAS, null) as? SecretKey
+            if (existing != null) existing
+            else {
+                val kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
+                val spec = KeyGenParameterSpec.Builder(
+                    KEY_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+                )
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256)
+                    .build()
+                kg.init(spec)
+                kg.generateKey()
+            }
+        } catch (_: Exception) {
+            null
         }
-    } catch (_: Exception) {
-        null
     }
 
-    private fun encrypt(plain: String): String? = try {
-        val key = getOrCreateSecretKey() ?: return null
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key)
-        val iv = Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
-        val ct = Base64.encodeToString(cipher.doFinal(plain.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
-        "$ENC_PREFIX$iv:$ct"
-    } catch (_: Exception) {
-        null
+    private fun encrypt(plain: String): String? {
+        return try {
+            val key = getOrCreateSecretKey() ?: return null
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.ENCRYPT_MODE, key)
+            val iv = Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
+            val ct = Base64.encodeToString(cipher.doFinal(plain.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
+            "$ENC_PREFIX$iv:$ct"
+        } catch (_: Exception) {
+            null
+        }
     }
 
-    private fun decrypt(encoded: String): String? = try {
-        val payload = encoded.removePrefix(ENC_PREFIX)
-        val parts = payload.split(":", limit = 2)
-        if (parts.size != 2) return null
-        val key = getOrCreateSecretKey() ?: return null
-        val iv = Base64.decode(parts[0], Base64.NO_WRAP)
-        val ct = Base64.decode(parts[1], Base64.NO_WRAP)
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
-        String(cipher.doFinal(ct), Charsets.UTF_8)
-    } catch (_: Exception) {
-        null
+    private fun decrypt(encoded: String): String? {
+        return try {
+            val payload = encoded.removePrefix(ENC_PREFIX)
+            val parts = payload.split(":", limit = 2)
+            if (parts.size != 2) return null
+            val key = getOrCreateSecretKey() ?: return null
+            val iv = Base64.decode(parts[0], Base64.NO_WRAP)
+            val ct = Base64.decode(parts[1], Base64.NO_WRAP)
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
+            String(cipher.doFinal(ct), Charsets.UTF_8)
+        } catch (_: Exception) {
+            null
+        }
     }
 }
