@@ -5,54 +5,63 @@ import android.os.Build
 import android.util.Log
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
+import androidx.core.content.ContextCompat
 import com.tittu.jarvis.control.DeviceController
-import com.tittu.jarvis.service.JarvisService
 
 /**
  * Accessibility service = Jarvis ke haath.
- * Screen padh sakta hai, tap kar sakta hai, gestures, screenshots — sab device control.
+ * Screen padh sakta hai, tap kar sakta hai, gestures, lock, screenshots — sab device control.
  */
 class JarvisAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         DeviceController.accessibility = this
-        Log.i("JarvisA11y", "Accessibility connected — Jarvis ke haath active")
+        Log.i(TAG, "Accessibility connected — Jarvis ke haath active")
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Passive — commands are driven by voice, not events
+        // Passive — commands are driven by voice/text, not accessibility events
     }
 
     override fun onInterrupt() {}
 
     override fun onDestroy() {
-        DeviceController.accessibility = null
+        if (DeviceController.accessibility === this) {
+            DeviceController.accessibility = null
+        }
         super.onDestroy()
     }
 
-    fun takeScreenshotNow() {
+    fun takeScreenshotNow(onResult: (Boolean) -> Unit = {}) {
         if (Build.VERSION.SDK_INT >= 30) {
             try {
                 takeScreenshot(
                     Display.DEFAULT_DISPLAY,
-                    { it.run() },
+                    ContextCompat.getMainExecutor(this),
                     object : TakeScreenshotCallback {
                         override fun onSuccess(screenshot: ScreenshotResult) {
-                            val ok = DeviceController.saveScreenshot(
-                                this@JarvisAccessibilityService, screenshot
-                            )
-                            Log.i("JarvisA11y", "screenshot saved: $ok")
+                            val ok = DeviceController.saveScreenshot(screenshot)
+                            Log.i(TAG, "screenshot saved: $ok")
+                            onResult(ok)
                         }
 
                         override fun onFailure(errorCode: Int) {
-                            Log.w("JarvisA11y", "screenshot failed: $errorCode")
+                            Log.w(TAG, "screenshot failed: $errorCode")
+                            onResult(false)
                         }
                     }
                 )
             } catch (e: Exception) {
-                Log.w("JarvisA11y", "takeScreenshot: ${e.message}")
+                Log.w(TAG, "takeScreenshot: ${e.message}")
+                onResult(false)
             }
+        } else {
+            onResult(false)
         }
+    }
+
+    companion object {
+        private const val TAG = "JarvisA11y"
     }
 }

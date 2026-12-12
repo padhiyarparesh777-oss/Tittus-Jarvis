@@ -1,97 +1,103 @@
-# Tittu's Jarvis 2.0 🤖⚡
+# Tittu's Jarvis 2.1 🤖⚡
 
-**Your phone. Your voice. Your JARVIS.** — Iron Man style AI assistant for Android by Tittu Padhiyar.
+**Your phone. Your voice. Your JARVIS.** — Iron Man Arc-Reactor HUD AI assistant for Android by Tittu Padhiyar.
 
-Bolo aur aapka poora phone control me rahega — apps, calls, messages, torch, brightness, screenshots, lock screen, YouTube... sab kuchh.
+Bolo ya type karo aur aapka poora phone control me rahega — apps, calls, SMS, WhatsApp, torch, brightness, screenshots, lock screen, alarms, timers, YouTube... sab kuchh.
 
 ---
 
 ## ✨ Features
 
-- 🎤 **Always-listening voice engine** — foreground service + SpeechRecognizer loop
-- 🗣️ **Speaks back** — TTS replies in Hinglish/English/Hindi
-- 🧠 **Multiple FREE AI models** with auto-fallback:
-  - Groq (llama-3.3-70b) — free, fastest
-  - Google Gemini (2.5 flash) — free tier
-  - OpenRouter (`:free` models) — free
-- ⚡ **Offline device commands** — internet ke bina bhi kaam karega
-- 🖥️ **Iron Man HUD interface** — arc-reactor, rotating rings, waveform, cyan hologram style
-- 📱 **Default assistant** — long-press home / power gesture se Jarvis activate
-- ♿ **Accessibility powers** — screen par tap, back, home, notifications, screenshots
-- 🔐 **Device admin** — voice se phone lock
-- 🔁 **Auto-start** — reboot ke baad Jarvis khud start
+- 🖥️ **Upgraded Iron Man Arc-Reactor HUD** — live voice-reactive RMS equalizer, 3 counter-rotating telemetry rings, battery & AI status badges, quick-action command chips, copyable holographic chat cards, and a docked text + voice command bar
+- 🎤 **Always-listening voice engine** — foreground service (`RECORD_AUDIO` + notification Stop control) + `SpeechRecognizer` & `TextToSpeech` loop
+- 🫧 **Floating HUD Mini Orb** — draggable Arc-Reactor overlay bubble (`SYSTEM_ALERT_WINDOW`) to toggle listening or jump back to the HUD from any app
+- 🧠 **Multiple FREE AI models** with rolling multi-turn memory & auto-fallback:
+  - Groq (`llama-3.3-70b-versatile`) — free, fastest
+  - Google Gemini (`gemini-2.5-flash`) — free tier
+  - OpenRouter (`meta-llama/llama-3.3-70b-instruct:free`) — free
+- 🔐 **Encrypted API key storage** — Android Keystore AES-256-GCM encryption + masked password inputs + `allowBackup="false"`
+- ⚡ **Instant offline Hinglish & English commands** — works without internet
+- 📱 **Default digital assistant** — `VoiceInteractionService` + `VoiceInteractionSessionService` for long-press home / power gesture
+- ♿ **Accessibility powers** — screen tap, back, home, recents, notifications, screenshots (`Pictures/Jarvis`), and API 28+ lock fallback
+- 🔒 **Device admin + Do Not Disturb mute** — voice screen lock and safe silent/mute control
 
-## 🎙️ Voice Commands (Offline — instant)
+---
 
-| Bolo | Kya hoga |
+## 🎙️ Voice & Text Commands (Offline — instant)
+
+| Command | Action |
 |---|---|
-| "torch on / flashlight off" | Torch control ⚡ |
-| "whatsapp kholo / open camera" | App launch |
-| "mummy ko call lagao" | Contact se call |
-| "papa ko message bata do ki ghar aa raha hoon" | SMS |
-| "volume badha / kam / mute" | Volume 🔊 |
-| "brightness badha / full" | Brightness |
-| "screenshot" | Screenshot 📸 (Pictures/Jarvis folder) |
-| "lock karo" | Phone lock 🔒 |
-| "go back / home / recents / notifications" | System navigation |
-| "battery / time / date" | Quick info |
-| "youtube pe lofi songs chalao" | YouTube search 🎵 |
-| "music chalao" | Play/pause media |
-| "5 baje alarm lagao" | Alarm |
-| "10 minute timer" | Timer |
-| "wifi settings / bluetooth" | Connectivity panels |
-| "google pe jarvis search karo" | Web search |
-| "click <text on screen>" | Screen par tap (accessibility) |
+| `"torch on"` / `"flashlight off"` | Torch control ⚡ |
+| `"whatsapp kholo"` / `"open camera"` / `"yt kholo"` | App launch (with aliases) |
+| `"mummy ko call lagao"` / `"call 9876543210"` | Contact or number call |
+| `"papa ko message bata do ki ghar aa raha hoon"` | SMS |
+| `"whatsapp pe rahul ko message bhejo ki on my way"` | WhatsApp message |
+| `"volume badha"` / `"volume kam"` / `"mute karo"` / `"unmute"` | Volume & silent control 🔊 |
+| `"brightness badha"` / `"brightness 70%"` / `"brightness full"` | Brightness |
+| `"screenshot"` | Screenshot 📸 (`Pictures/Jarvis`) |
+| `"lock karo"` | Phone lock 🔒 |
+| `"go back"` / `"home screen"` / `"recents"` / `"notifications"` | System navigation |
+| `"battery"` / `"time"` / `"aaj ki date"` | Quick telemetry |
+| `"youtube pe lofi songs chalao"` | YouTube search 🎵 |
+| `"music chalao"` / `"agla gaana"` / `"pichla gaana"` | Media playback controls |
+| `"shaam 5:30 baje alarm lagao"` | Alarm |
+| `"10 minute timer"` / `"30 second timer"` | Timer (seconds-accurate) |
+| `"wifi settings"` / `"bluetooth"` | Connectivity panels |
+| `"google pe jarvis search karo"` | Web search |
+| `"click <text on screen>"` | Screen tap (accessibility) |
 
-Jo offline match nahi hua → **AI models** handle karte hain (aur wo bhi device actions kar sakte hain!).
+Jo offline match nahi hua → **AI models** multi-turn context ke saath handle karte hain aur device actions bhi trigger kar sakte hain.
 
-## 🛠️ Setup (First launch)
+---
 
-App khulti hi **SYSTEM SETUP** panel dikhega — 8 steps:
+## 🛠️ Setup (First Launch)
 
-1. **Microphone** — voice ke liye
-2. **Default Assistant** — "Digital assistant app" me Jarvis choose karo
-3. **Accessibility Service** — *Tittu's Jarvis Control* enable karo
-4. **Device Admin** — lock feature ke liye
-5. **Display Over Apps** — HUD overlay
-6. **Modify System Settings** — brightness
-7. **Calls, SMS & Contacts** — calling/messaging
-8. **Battery Optimization Off** — hamesha chalne ke liye
+App kholte hi **SYSTEM SETUP** checklist dikhegi — **9 steps**:
 
-## 🔑 AI API Keys (FREE)
+1. **Microphone & Alerts** (`RECORD_AUDIO` + `POST_NOTIFICATIONS`)
+2. **Default Assistant** (`RoleManager.ROLE_ASSISTANT`)
+3. **Accessibility Service** (*Tittu's Jarvis Control*)
+4. **Device Admin** (*Tittu's Jarvis Admin*)
+5. **Floating HUD Overlay** (`SYSTEM_ALERT_WINDOW`)
+6. **Modify System Settings** (`WRITE_SETTINGS`)
+7. **Calls, SMS & Contacts** (`CALL_PHONE`, `SEND_SMS`, `READ_CONTACTS`)
+8. **Battery Optimization Off**
+9. **Do Not Disturb Access** (`ACCESS_NOTIFICATION_POLICY` for Silent mode)
 
-Settings (⚙️) me daalo — koi ek kaafi hai:
+---
 
-| Provider | Key milne ki jagah |
-|---|---|
-| **Groq** (fastest) | console.groq.com |
-| **Gemini** | aistudio.google.com/apikey |
-| **OpenRouter** | openrouter.ai/keys |
+## 🏗️ Build & Test
 
-## 🏗️ Build
+GitHub Actions automatically runs unit tests and builds the debug APK on every push (`.github/workflows/android.yml`).
+
+To build locally with Android SDK 34 and JDK 17+:
 
 ```bash
-git clone https://github.com/padhiyarparesh777-oss/Tittus-Jarvis.git
-cd Tittus-Jarvis
+./gradlew testDebugUnitTest
 ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Requirements: Android SDK 34, JDK 17+
+---
 
 ## 📁 Architecture
 
 ```
 app/src/main/java/com/tittu/jarvis/
-├── MainActivity.kt              # HUD screen + setup checklist
-├── service/JarvisService.kt     # Voice engine (listen → route → speak) + assistant session + boot
-├── assistant/JarvisAccessibilityService.kt   # Jarvis ke haath (screen control)
-├── admin/JarvisDeviceAdminReceiver.kt        # Device admin (lock)
-├── control/DeviceController.kt  # Har device action (torch, call, sms, volume...)
-├── control/CommandRouter.kt     # Offline Hinglish command matching
-├── ai/AIEngine.kt               # Groq / Gemini / OpenRouter + action JSON
-├── data/JarvisState.kt          # Shared reactive state
-└── ui/                          # Iron Man HUD (Compose)
+├── MainActivity.kt                               # HUD screen, typed command dock & 9-step setup state
+├── service/JarvisService.kt                      # Voice engine (SpeechRecognizer + TTS) & BootReceiver
+├── service/JarvisOverlay.kt                      # Draggable Arc-Reactor floating orb overlay
+├── assistant/JarvisAccessibilityService.kt       # Screen tap, navigation, lock fallback & screenshots
+├── assistant/JarvisVoiceInteractionService.kt    # Default digital assistant VoiceInteraction services
+├── admin/JarvisDeviceAdminReceiver.kt            # Device admin screen lock receiver
+├── control/DeviceController.kt                   # Device actions & telemetry
+├── control/CommandRouter.kt                      # Offline Hinglish/English router + AI action dispatcher
+├── ai/AIEngine.kt                                # Groq / Gemini / OpenRouter + multi-turn memory
+├── data/JarvisState.kt                           # Reactive HUD phase, RMS level & log state
+├── util/Prefs.kt                                 # AndroidKeyStore AES-256-GCM encrypted preferences
+└── ui/                                           # Iron Man HUD, Quick Chips, SetupPanel & SettingsSheet
 ```
+
+---
 
 ## 👤 Author
 
