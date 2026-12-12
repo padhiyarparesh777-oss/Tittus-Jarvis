@@ -70,6 +70,8 @@ class CommandRouterTest {
     @Test
     fun `calls, brightness percentage, media, and apps route properly`() {
         assertEquals(AiAction("call", "mummy"), CommandRouter.parseOffline("mummy ko call lagao"))
+        assertEquals(AiAction("call", "rahul"), CommandRouter.parseOffline("call lagao rahul ko"))
+        assertEquals(AiAction("call", "papa"), CommandRouter.parseOffline("papa par phone lagao"))
         assertEquals(AiAction("call", "9876543210"), CommandRouter.parseOffline("call 9876543210"))
         assertEquals(AiAction("brightness_set", "70"), CommandRouter.parseOffline("brightness 70%"))
         assertEquals(AiAction("media_next"), CommandRouter.parseOffline("agla gaana"))

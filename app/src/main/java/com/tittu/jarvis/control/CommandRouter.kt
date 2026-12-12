@@ -120,8 +120,15 @@ object CommandRouter {
                 t.contains("phone lagao") || t.contains("phone laga") -> {
                 var name = t
                     .replace(Regex("^(call|dial)\\s+"), "")
-                    .replace(Regex("\\b(ko call|call lagao|call karo|call laga do|phone lagao|phone laga do|call)\\b"), "")
-                    .replace(Regex("\\b(ko|par|pe)\\s*$"), "")
+                    .replace(
+                        Regex(
+                            "\\b(ko\\s+call\\s+lagao|ko\\s+call\\s+karo|ko\\s+call\\s+laga\\s+do|" +
+                                "call\\s+lagao|call\\s+karo|call\\s+laga\\s+do|" +
+                                "phone\\s+lagao|phone\\s+laga\\s+do|phone\\s+laga|ko\\s+call|call|dial)\\b"
+                        ),
+                        " "
+                    )
+                    .replace(Regex("\\b(ko|par|pe|to)\\s*$"), "")
                     .replace(Regex("\\s+"), " ")
                     .trim()
                 if (name.isBlank() && t.contains("call ")) name = t.substringAfter("call ").trim()
