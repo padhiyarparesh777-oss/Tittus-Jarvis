@@ -118,20 +118,19 @@ object CommandRouter {
             t.startsWith("call ") || t.startsWith("dial ") || t.contains("ko call") ||
                 t.contains("call lagao") || t.contains("call karo") ||
                 t.contains("phone lagao") || t.contains("phone laga") -> {
-                var name = t
-                    .replace(Regex("^(call|dial)\\s+"), "")
+                val name = t
                     .replace(
                         Regex(
                             "\\b(ko\\s+call\\s+lagao|ko\\s+call\\s+karo|ko\\s+call\\s+laga\\s+do|" +
                                 "call\\s+lagao|call\\s+karo|call\\s+laga\\s+do|" +
-                                "phone\\s+lagao|phone\\s+laga\\s+do|phone\\s+laga|ko\\s+call|call|dial)\\b"
+                                "phone\\s+lagao|phone\\s+laga\\s+do|phone\\s+laga|" +
+                                "ko\\s+call|call|dial)\\b"
                         ),
                         " "
                     )
                     .replace(Regex("\\b(ko|par|pe|to)\\s*$"), "")
                     .replace(Regex("\\s+"), " ")
                     .trim()
-                if (name.isBlank() && t.contains("call ")) name = t.substringAfter("call ").trim()
                 if (name.isBlank()) null else AiAction("call", name)
             }
 
